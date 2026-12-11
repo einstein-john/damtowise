@@ -35,7 +35,7 @@ export const PRINCIPLES = [
 export const EXPERIENCE = [
   {
     when: 'Dec 2024 – present · Cyprus',
-    title: 'Backend Developer, HIBARR Trading',
+    title: 'Backend Developer',
     body: 'Integrate third-party APIs (Cloudinary, Mailchimp) for content delivery, email marketing and CRM automation. CI/CD with GitHub Actions; Cloudflare for performance.',
   },
   {

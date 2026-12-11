@@ -28,9 +28,9 @@ function Hero() {
           I build backend APIs that keep data consistent and failures visible.
         </h1>
         <p className="text-lg sm:text-[19px] text-[#B4B4BB] max-w-[600px] mb-8">
-          I&apos;m {PERSON.name}, a backend developer at HIBARR Trading since December 2024. On my
-          own projects I model data in Postgres, wrap multi-step writes in transactions and
-          instrument services with OpenTelemetry, in TypeScript and Node.js.
+          I&apos;m {PERSON.name}, a backend developer working in TypeScript and Node.js. I model
+          data in Postgres, wrap multi-step writes in transactions and instrument services with
+          OpenTelemetry.
         </p>
         <div className="flex flex-wrap gap-3">
           <a
