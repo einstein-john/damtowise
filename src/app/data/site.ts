@@ -63,7 +63,6 @@ export function personSchema() {
     sameAs: [PERSON.profiles.github, PERSON.profiles.linkedin],
     knowsAbout: [...PERSON.knowsAbout],
     email: `mailto:${PERSON.email}`,
-    worksFor: { '@type': 'Organization', name: 'HIBARR Trading' },
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'Cyprus International University' },
   };
 }
