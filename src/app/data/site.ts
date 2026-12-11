@@ -22,9 +22,11 @@ export const SITE = {
 
 export const PERSON = {
   id: `${SITE.origin}/#person`,
-  name: 'Damtowise',
-  jobTitle: 'Backend & Automation Engineer',
-  tagline: 'Building scalable backend systems and intelligent automation workflows',
+  name: 'Einstein John',
+  /** The handle the domain is named after; kept so both names resolve to one person. */
+  alternateName: 'Damtowise',
+  jobTitle: 'Backend Developer',
+  tagline: 'Backend APIs that keep data consistent and failures visible',
   email: 'damtowise@damtowise.xyz',
   image: `${SITE.origin}${SITE.defaultOgImage}`,
   profiles: {
@@ -34,11 +36,12 @@ export const PERSON = {
   knowsAbout: [
     'TypeScript',
     'Node.js',
-    'n8n',
+    'PostgreSQL',
     'REST APIs',
-    'Workflow Automation',
+    'OpenAPI',
+    'Data Modeling',
+    'OpenTelemetry',
     'Backend Development',
-    'API Design',
   ],
 } as const;
 
@@ -53,13 +56,15 @@ export function personSchema() {
     '@type': 'Person',
     '@id': PERSON.id,
     name: PERSON.name,
+    alternateName: PERSON.alternateName,
     jobTitle: PERSON.jobTitle,
     url: `${SITE.origin}/`,
     image: PERSON.image,
     sameAs: [PERSON.profiles.github, PERSON.profiles.linkedin],
     knowsAbout: [...PERSON.knowsAbout],
     email: `mailto:${PERSON.email}`,
-    worksFor: { '@type': 'Organization', name: SITE.name },
+    worksFor: { '@type': 'Organization', name: 'HIBARR Trading' },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'Cyprus International University' },
   };
 }
 
@@ -80,6 +85,6 @@ export function profilePageSchema() {
     '@id': `${SITE.origin}/#profile`,
     mainEntity: { '@id': PERSON.id },
     isPartOf: { '@id': `${SITE.origin}/#website` },
-    description: `${PERSON.jobTitle} portfolio specialising in TypeScript, Node.js and n8n workflow automation.`,
+    description: `Portfolio of ${PERSON.name}, a backend developer working in TypeScript, Node.js and PostgreSQL.`,
   };
 }

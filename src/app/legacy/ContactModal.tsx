@@ -1,7 +1,7 @@
 import React from 'react';
 import { usePostHog } from '@posthog/react';
 import { X, Mail, MessageCircle, Phone } from 'lucide-react';
-import { Github, Linkedin, Instagram } from './BrandIcons';
+import { Github, Linkedin, Instagram } from '@/app/components/BrandIcons';
 
 interface ContactModalProps {
   isOpen: boolean;

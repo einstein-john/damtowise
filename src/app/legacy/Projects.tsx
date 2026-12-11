@@ -2,8 +2,8 @@ import React from 'react';
 import { usePostHog } from '@posthog/react';
 import { DataFlowIcon, BranchFlowIcon, ApiFlowIcon } from './LogicFlowIcons';
 import { ExternalLink } from 'lucide-react';
-import { Github } from './BrandIcons';
-import { PROJECTS, type Project } from '@/app/data/projects';
+import { Github } from '@/app/components/BrandIcons';
+import { PROJECTS, type Project } from './projects';
 
 /** Decorative diagram per project — visuals only, hidden from assistive tech. */
 function projectIcon(project: Project): React.ReactNode {

@@ -77,7 +77,8 @@ export function renderHead(route: RouteMeta, options: HeadOptions): string {
 
   if (options.includeProfile) {
     parts.push(
-      `    <meta property="profile:first_name" content="${escapeHtml(SITE.name)}" />`,
+      `    <meta property="profile:first_name" content="Einstein" />`,
+      `    <meta property="profile:last_name" content="John" />`,
       `    <meta property="profile:username" content="damtowise" />`,
     );
   }
@@ -92,7 +93,7 @@ export function renderHead(route: RouteMeta, options: HeadOptions): string {
     `    <meta name="twitter:image:alt" content="${escapeHtml(route.ogImageAlt)}" />`,
     '',
     '    <!-- Structured data. Regenerated on every build by scripts/prerender.mjs. -->',
-    '    <script type="application/ld+json">',
+    '    <script type="application/ld+json" id="route-jsonld">',
     options.jsonLd
       .replace(/<\/script>/gi, '<\\/script>')
       .split('\n')

@@ -4,16 +4,10 @@ import App from '@/app/App';
 import '@/styles/index.css';
 import { setServerPath } from '@/app/lib/router';
 import { renderHead } from '@/app/lib/head';
-import { PROJECTS, projectsItemListSchema } from '@/app/data/projects';
-import {
-  ROUTES,
-  baseGraph,
-  breadcrumbSchema,
-  canonicalFor,
-  type JsonLdNode,
-  type RouteMeta,
-} from '@/app/data/routes';
-import { SITE, PERSON, absoluteUrl } from '@/app/data/site';
+import { PROJECTS } from '@/app/data/projects';
+import { jsonLdDocument } from '@/app/lib/jsonld';
+import { ROUTES, canonicalFor, type RouteMeta } from '@/app/data/routes';
+import { SITE, PERSON } from '@/app/data/site';
 
 /**
  * Renders the site to static HTML at build time.
@@ -35,25 +29,7 @@ export function render(path = '/'): { html: string } {
 
 /** JSON-LD graph for a route. */
 export function jsonLdFor(route: RouteMeta): string {
-  const graph: JsonLdNode[] = baseGraph();
-
-  if (route.path === '/') {
-    graph.push(
-      {
-        '@type': 'ProfilePage',
-        '@id': `${absoluteUrl(route.path)}#profile`,
-        mainEntity: { '@id': PERSON.id },
-        isPartOf: { '@id': `${SITE.origin}/#website` },
-        description: `${PERSON.jobTitle} portfolio specialising in TypeScript, Node.js and n8n workflow automation.`,
-      } as JsonLdNode,
-      projectsItemListSchema() as JsonLdNode,
-    );
-  }
-
-  const breadcrumb = breadcrumbSchema(route);
-  if (breadcrumb) graph.push(breadcrumb as JsonLdNode);
-
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2);
+  return JSON.stringify(jsonLdDocument(route), null, 2);
 }
 
 /** Full <head> contents for a route, as an HTML string. */
@@ -75,7 +51,7 @@ export function sitemapEntries() {
     loc: canonicalFor(route),
     lastmod: today,
     changefreq: route.path === '/' ? 'monthly' : 'weekly',
-    priority: route.path === '/' ? '1.0' : '0.8',
+    priority: route.path === '/' ? '1.0' : route.path.startsWith('/projects/') ? '0.9' : '0.6',
   }));
 }
 
@@ -125,7 +101,7 @@ export function rssFeed() {
     '  <channel>',
     `    <title>FYI · ${SITE.name}</title>`,
     `    <link>${SITE.origin}/fyi/</link>`,
-    `    <description>Notes on backend engineering, API design and n8n workflow automation by ${PERSON.name}.</description>`,
+    `    <description>Notes on backend engineering, data modeling and API design by ${PERSON.name}.</description>`,
     `    <language>${SITE.locale}</language>`,
     `    <lastBuildDate>${buildDate}</lastBuildDate>`,
     `    <atom:link href="${SITE.origin}/rss.xml" rel="self" type="application/rss+xml" />`,
