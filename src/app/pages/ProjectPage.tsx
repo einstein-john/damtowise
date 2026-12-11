@@ -48,7 +48,7 @@ function Section({ section, index }: { section: CaseStudySection; index: number 
       )}
 
       {section.cards && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4 my-6">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-4 my-6">
           {section.cards.map((item) => (
             <div key={item.title} className="bg-[#131316] border border-[#26262B] rounded-xl p-5">
               <h3 className="font-sans font-semibold text-[17px] mb-2">{item.title}</h3>
@@ -163,7 +163,7 @@ export function ProjectPage({ project, route }: { project: Project; route: Route
           </h1>
           <p className="text-lg sm:text-xl text-[#B4B4BB] mb-8">{caseStudy.intro}</p>
 
-          <dl className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-px bg-[#222226] border border-[#222226] rounded-xl overflow-hidden mb-16 text-[15px]">
+          <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-px bg-[#222226] border border-[#222226] rounded-xl overflow-hidden mb-16 text-[15px]">
             {caseStudy.facts.map((fact) => (
               <div key={fact.label} className="bg-[#0F0F11] px-4 py-3.5">
                 <dt className="text-[#8C8C94]">{fact.label}</dt>

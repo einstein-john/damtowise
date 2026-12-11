@@ -82,16 +82,28 @@ export function navigate(href: string) {
     window.location.href = href;
     return;
   }
+  const samePage = url.pathname === window.location.pathname;
   window.history.pushState({}, '', url.pathname + url.search + url.hash);
+  // Scrolling waits for the destination to render: the route update below is
+  // a React state change, so the target element is not in the DOM yet. The
+  // scroll runs from useRoute's effect, after the new page has committed.
+  pendingScrollHash = url.hash;
   notify();
+  // Same page: nothing new will render, so the target is already there.
+  if (samePage) applyPendingScroll();
+}
 
-  if (url.hash) {
-    const target = document.getElementById(url.hash.slice(1));
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
-    else window.scrollTo(0, 0);
-  } else {
-    window.scrollTo(0, 0);
-  }
+/** Hash to scroll to once the next route has rendered ('' = top of page). */
+let pendingScrollHash: string | undefined;
+
+function applyPendingScroll() {
+  if (pendingScrollHash === undefined) return;
+  const hash = pendingScrollHash;
+  pendingScrollHash = undefined;
+
+  const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+  if (target) target.scrollIntoView({ behavior: 'smooth' });
+  else window.scrollTo(0, 0);
 }
 
 export interface Route {
@@ -111,6 +123,11 @@ export function useRoute(): Route {
       listeners.delete(listener);
     };
   }, []);
+
+  // Runs after the page for `path` has committed, so fragment targets exist.
+  React.useEffect(() => {
+    applyPendingScroll();
+  }, [path]);
 
   const meta = React.useMemo(() => routeForPath(path), [path]);
   return { meta, isNotFound: !meta };

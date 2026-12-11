@@ -4,21 +4,10 @@ import App from '@/app/App';
 import '@/styles/index.css';
 import { setServerPath } from '@/app/lib/router';
 import { renderHead } from '@/app/lib/head';
-import {
-  PROJECTS,
-  caseStudySchema,
-  projectByPath,
-  projectsItemListSchema,
-} from '@/app/data/projects';
-import {
-  ROUTES,
-  baseGraph,
-  breadcrumbSchema,
-  canonicalFor,
-  type JsonLdNode,
-  type RouteMeta,
-} from '@/app/data/routes';
-import { SITE, PERSON, absoluteUrl } from '@/app/data/site';
+import { PROJECTS } from '@/app/data/projects';
+import { jsonLdDocument } from '@/app/lib/jsonld';
+import { ROUTES, canonicalFor, type RouteMeta } from '@/app/data/routes';
+import { SITE, PERSON } from '@/app/data/site';
 
 /**
  * Renders the site to static HTML at build time.
@@ -40,28 +29,7 @@ export function render(path = '/'): { html: string } {
 
 /** JSON-LD graph for a route. */
 export function jsonLdFor(route: RouteMeta): string {
-  const graph: JsonLdNode[] = baseGraph();
-
-  if (route.path === '/') {
-    graph.push(
-      {
-        '@type': 'ProfilePage',
-        '@id': `${absoluteUrl(route.path)}#profile`,
-        mainEntity: { '@id': PERSON.id },
-        isPartOf: { '@id': `${SITE.origin}/#website` },
-        description: `Portfolio of ${PERSON.name}, a backend developer working in TypeScript, Node.js and PostgreSQL.`,
-      } as JsonLdNode,
-      projectsItemListSchema() as JsonLdNode,
-    );
-  }
-
-  const project = projectByPath(route.path);
-  if (project) graph.push(caseStudySchema(project) as JsonLdNode);
-
-  const breadcrumb = breadcrumbSchema(route);
-  if (breadcrumb) graph.push(breadcrumb as JsonLdNode);
-
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2);
+  return JSON.stringify(jsonLdDocument(route), null, 2);
 }
 
 /** Full <head> contents for a route, as an HTML string. */

@@ -93,7 +93,7 @@ export function renderHead(route: RouteMeta, options: HeadOptions): string {
     `    <meta name="twitter:image:alt" content="${escapeHtml(route.ogImageAlt)}" />`,
     '',
     '    <!-- Structured data. Regenerated on every build by scripts/prerender.mjs. -->',
-    '    <script type="application/ld+json">',
+    '    <script type="application/ld+json" id="route-jsonld">',
     options.jsonLd
       .replace(/<\/script>/gi, '<\\/script>')
       .split('\n')

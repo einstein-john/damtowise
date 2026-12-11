@@ -104,7 +104,7 @@ function ProofStrip() {
   return (
     <section
       aria-label="Proof points"
-      className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-px bg-[#222226] border border-[#222226] rounded-xl overflow-hidden mb-24"
+      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-px bg-[#222226] border border-[#222226] rounded-xl overflow-hidden mb-24"
     >
       {PROOF_POINTS.map((point) => (
         <div key={point.label} className="bg-[#0F0F11] p-5">
@@ -123,7 +123,7 @@ function Principles() {
       <h2 id="how-title" className={h2}>
         Three things I check before I call an endpoint done
       </h2>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
         {PRINCIPLES.map((principle) => (
           <article key={principle.title} className={`${card} p-7 flex flex-col gap-3.5`}>
             <h3 className="font-sans font-semibold text-[21px]">{principle.title}</h3>
@@ -214,7 +214,7 @@ function CaseStudies() {
       </p>
       <div className="flex flex-col gap-5">
         <CaseStudyCard project={featured} featured />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-5">
           {rest.map((project) => (
             <CaseStudyCard key={project.slug} project={project} />
           ))}
@@ -257,7 +257,7 @@ function Writing() {
           See FYI →
         </a>
       </p>
-      <ul className="list-none grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
+      <ul className="list-none grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
         {PLANNED_POSTS.map((post, index) => (
           <li
             key={post.title}

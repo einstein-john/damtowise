@@ -1,5 +1,7 @@
 import React from 'react';
 import { canonicalFor, type RouteMeta } from '@/app/data/routes';
+import { absoluteUrl } from '@/app/data/site';
+import { jsonLdDocument } from '@/app/lib/jsonld';
 
 /**
  * Keeps <head> in sync with the active route during client-side navigation.
@@ -63,6 +65,18 @@ export function DocumentHead({ meta }: { meta: RouteMeta | undefined }) {
     });
     upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalFor(meta) });
 
+    const image = absoluteUrl(meta.ogImage);
+    upsertMeta('meta[property="og:image"]', { property: 'og:image', content: image });
+    upsertMeta('meta[property="og:image:alt"]', {
+      property: 'og:image:alt',
+      content: meta.ogImageAlt,
+    });
+    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: image });
+    upsertMeta('meta[name="twitter:image:alt"]', {
+      name: 'twitter:image:alt',
+      content: meta.ogImageAlt,
+    });
+
     upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: meta.title });
     upsertMeta('meta[name="twitter:description"]', {
       name: 'twitter:description',
@@ -70,13 +84,13 @@ export function DocumentHead({ meta }: { meta: RouteMeta | undefined }) {
     });
   }, [meta]);
 
-  // The structured data is emitted into the prerendered document, so it is only
-  // injected here if something navigated without one (e.g. a client-side jump
-  // to a path that was served by a host's SPA fallback).
+  // Replace the structured data with the destination route's graph. The
+  // prerendered document carries the same graph under the same id, so on first
+  // load this swaps in identical content.
   React.useEffect(() => {
     if (!meta) return;
-    if (document.getElementById('route-jsonld') || document.getElementById('page-jsonld')) return;
-    upsertJsonLd({ '@context': 'https://schema.org', '@graph': [] });
+    document.getElementById('page-jsonld')?.remove();
+    upsertJsonLd(jsonLdDocument(meta));
   }, [meta]);
 
   return null;

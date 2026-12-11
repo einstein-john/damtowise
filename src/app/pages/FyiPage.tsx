@@ -49,7 +49,7 @@ export function FyiPage() {
           <h2 id="fyi-topics-title" className="font-sans font-bold text-2xl mb-8">
             First posts
           </h2>
-          <ul className="list-none grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
+          <ul className="list-none grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
             {PLANNED_POSTS.map((post) => (
               <li key={post.title} className="border-t-2 border-[#33333A] pt-4">
                 <h3 className="font-sans font-semibold text-lg mb-1.5">{post.title}</h3>
