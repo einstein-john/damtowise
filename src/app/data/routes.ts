@@ -1,3 +1,4 @@
+import { PROJECTS } from './projects';
 import { SITE, PERSON, absoluteUrl, personSchema, webSiteSchema } from './site';
 
 export interface RouteMeta {
@@ -19,6 +20,7 @@ export interface RouteMeta {
 }
 
 export const HOME_PATH = '/';
+export const OLD_HOME_PATH = '/old/';
 
 /**
  * FYI has no published posts yet. The page exists (so the URL resolves and the
@@ -31,28 +33,52 @@ export const ROUTES: RouteMeta[] = [
   {
     path: HOME_PATH,
     file: 'index.html',
-    title: 'Backend & Automation Engineer | TypeScript, Node.js, n8n | Damtowise',
+    title: 'Einstein John · Backend Developer (TypeScript, Node.js, PostgreSQL)',
     description:
-      'Remote backend & automation engineer building scalable APIs and workflow automation with TypeScript, Node.js and n8n. View projects and get in touch.',
+      'Einstein John is a backend developer who builds TypeScript and Node.js APIs that keep data consistent and failures visible. Case studies on data modeling, transactions and observability.',
     ogType: 'profile',
     ogImage: '/og/home.png',
-    ogImageAlt:
-      'Damtowise: Backend & Automation Engineer portfolio with code window and orange accent',
+    ogImageAlt: 'Einstein John, backend developer: case studies on data modeling and reliability',
   },
+  ...PROJECTS.map((project): RouteMeta => ({
+    path: project.path,
+    file: `${project.path.replace(/^\//, '')}index.html`,
+    title: `${project.title}: case study · Einstein John`,
+    description: project.description,
+    ogType: 'article',
+    ogImage: `/og/${project.slug}.png`,
+    ogImageAlt: `${project.title} case study by Einstein John`,
+    breadcrumb: [
+      { name: 'Home', path: HOME_PATH },
+      { name: project.title, path: project.path },
+    ],
+  })),
   {
     path: '/fyi/',
     file: 'fyi/index.html',
-    title: 'FYI · Writing on backend engineering & automation | Damtowise',
+    title: 'FYI · Notes on backend engineering · Einstein John',
     description:
-      'FYI is the Damtowise blog on TypeScript, Node.js, API design and n8n workflow automation. Notes on production backend systems, currently being written up.',
+      'FYI is where Einstein John writes up backend engineering notes: data modeling, transactions, API design and observability in TypeScript and Node.js.',
     ogType: 'website',
     ogImage: '/og/default.png',
-    ogImageAlt: 'Damtowise FYI — notes on backend engineering and n8n workflow automation',
+    ogImageAlt: 'FYI: backend engineering notes by Einstein John',
     noindex: !FYI_HAS_POSTS,
     breadcrumb: [
       { name: 'Home', path: HOME_PATH },
       { name: 'FYI', path: '/fyi/' },
     ],
+  },
+  {
+    // The pre-redesign home page, kept reachable on purpose. Out of the index
+    // so it never competes with the new home page for the same searches.
+    path: OLD_HOME_PATH,
+    file: 'old/index.html',
+    title: 'Backend & Automation Engineer | TypeScript, Node.js, n8n | Damtowise (previous site)',
+    description: 'The previous version of the Damtowise portfolio, kept for reference.',
+    ogType: 'profile',
+    ogImage: '/og/old.png',
+    ogImageAlt: 'Damtowise: previous portfolio design',
+    noindex: true,
   },
 ];
 

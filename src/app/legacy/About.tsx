@@ -1,8 +1,8 @@
 import React from 'react';
 import { usePostHog } from '@posthog/react';
 import { Mail } from 'lucide-react';
-import { Github, Linkedin } from './BrandIcons';
-import { PERSON } from '@/app/data/site';
+import { Github, Linkedin } from '@/app/components/BrandIcons';
+import { PERSON } from './person';
 
 const CONTACT_LINKS = [
   {

@@ -4,7 +4,12 @@ import App from '@/app/App';
 import '@/styles/index.css';
 import { setServerPath } from '@/app/lib/router';
 import { renderHead } from '@/app/lib/head';
-import { PROJECTS, projectsItemListSchema } from '@/app/data/projects';
+import {
+  PROJECTS,
+  caseStudySchema,
+  projectByPath,
+  projectsItemListSchema,
+} from '@/app/data/projects';
 import {
   ROUTES,
   baseGraph,
@@ -44,11 +49,14 @@ export function jsonLdFor(route: RouteMeta): string {
         '@id': `${absoluteUrl(route.path)}#profile`,
         mainEntity: { '@id': PERSON.id },
         isPartOf: { '@id': `${SITE.origin}/#website` },
-        description: `${PERSON.jobTitle} portfolio specialising in TypeScript, Node.js and n8n workflow automation.`,
+        description: `Portfolio of ${PERSON.name}, a backend developer working in TypeScript, Node.js and PostgreSQL.`,
       } as JsonLdNode,
       projectsItemListSchema() as JsonLdNode,
     );
   }
+
+  const project = projectByPath(route.path);
+  if (project) graph.push(caseStudySchema(project) as JsonLdNode);
 
   const breadcrumb = breadcrumbSchema(route);
   if (breadcrumb) graph.push(breadcrumb as JsonLdNode);
@@ -75,7 +83,7 @@ export function sitemapEntries() {
     loc: canonicalFor(route),
     lastmod: today,
     changefreq: route.path === '/' ? 'monthly' : 'weekly',
-    priority: route.path === '/' ? '1.0' : '0.8',
+    priority: route.path === '/' ? '1.0' : route.path.startsWith('/projects/') ? '0.9' : '0.6',
   }));
 }
 
@@ -125,7 +133,7 @@ export function rssFeed() {
     '  <channel>',
     `    <title>FYI · ${SITE.name}</title>`,
     `    <link>${SITE.origin}/fyi/</link>`,
-    `    <description>Notes on backend engineering, API design and n8n workflow automation by ${PERSON.name}.</description>`,
+    `    <description>Notes on backend engineering, data modeling and API design by ${PERSON.name}.</description>`,
     `    <language>${SITE.locale}</language>`,
     `    <lastBuildDate>${buildDate}</lastBuildDate>`,
     `    <atom:link href="${SITE.origin}/rss.xml" rel="self" type="application/rss+xml" />`,

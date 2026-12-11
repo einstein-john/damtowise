@@ -20,8 +20,8 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   if (crumbs.length < 2) return null;
 
   return (
-    <nav aria-label="Breadcrumb" className="px-6 pt-28">
-      <ol className="max-w-7xl mx-auto flex flex-wrap items-center gap-1 text-sm font-mono">
+    <nav aria-label="Breadcrumb" className="px-6 pt-8">
+      <ol className="max-w-[1120px] mx-auto flex flex-wrap items-center gap-1 text-sm font-mono">
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
           return (

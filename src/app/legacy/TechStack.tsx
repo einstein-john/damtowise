@@ -1,5 +1,5 @@
 import React from 'react';
-import { TECH_STACK, type Tech } from '@/app/data/tech';
+import { TECH_STACK, type Tech } from './tech';
 
 function techIcon(name: string): React.ReactNode {
   const className = 'w-full h-full';

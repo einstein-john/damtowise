@@ -77,7 +77,8 @@ export function renderHead(route: RouteMeta, options: HeadOptions): string {
 
   if (options.includeProfile) {
     parts.push(
-      `    <meta property="profile:first_name" content="${escapeHtml(SITE.name)}" />`,
+      `    <meta property="profile:first_name" content="Einstein" />`,
+      `    <meta property="profile:last_name" content="John" />`,
       `    <meta property="profile:username" content="damtowise" />`,
     );
   }

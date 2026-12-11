@@ -4,8 +4,12 @@
  *   npm run og
  *
  * Produces 1200x630 PNGs under public/og/:
- *   - home.png    — the portfolio hero card
- *   - default.png — fallback for any page without a dedicated image
+ *   - home.png         — the home page card
+ *   - default.png      — FYI and any page without a dedicated image
+ *   - <project>.png    — one card per case study
+ *
+ * old.png (the /old/ page's card) is the pre-redesign home card, kept as a
+ * static file and not regenerated.
  *
  * These are design-once assets for the portfolio (the SEO plan treats article
  * and project OG images as a later, generated-per-entity step). Keeping the
@@ -15,7 +19,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createCanvas } from 'canvas';
+import { createCanvas, registerFont } from 'canvas';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ogDir = path.join(rootDir, 'public', 'og');
@@ -34,6 +38,31 @@ const COLORS = {
   greyDark: '#666666',
 };
 
+/**
+ * Mirrors data/projects.ts (this script runs in plain Node and cannot import
+ * TypeScript). Keep the slugs in step: each route expects /og/<slug>.png.
+ */
+const PROJECT_CARDS = [
+  {
+    slug: 'fitlocka-backend',
+    minutes: 8,
+    headline: 'Fitlocka commerce API: keeping orders, stock and payments consistent',
+    stack: 'TypeScript · Express · PostgreSQL · OpenTelemetry',
+  },
+  {
+    slug: 'api-scanner',
+    minutes: 5,
+    headline: 'API Scanner: testing an API from its own OpenAPI spec',
+    stack: 'TypeScript · Node.js · OpenAPI · Ajv',
+  },
+  {
+    slug: 'compressor-service',
+    minutes: 5,
+    headline: 'Compression service: one endpoint, a strategy per file type',
+    stack: 'TypeScript · Express · sharp · ffmpeg',
+  },
+];
+
 const MONO = 'JetBrains Mono';
 const SANS = 'Inter';
 
@@ -48,29 +77,11 @@ function loadFonts() {
 
   for (const { family, file } of faces) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      require('canvas').registerFont(file, { family });
+      registerFont(file, { family });
     } catch {
       console.warn(`Could not register ${family} from ${file}; using fallback face.`);
     }
   }
-}
-
-function drawDotMatrix(ctx, opts) {
-  const { originX, originY, cols, rows, gap, radius, alpha } = opts;
-  ctx.save();
-  ctx.fillStyle = COLORS.orange;
-  for (let row = 0; row < rows; row += 1) {
-    for (let col = 0; col < cols; col += 1) {
-      const distance = Math.hypot(col / cols - 0.5, row / rows - 0.5);
-      const falloff = Math.max(0, 1 - distance * 1.8);
-      ctx.globalAlpha = alpha * falloff;
-      ctx.beginPath();
-      ctx.arc(originX + col * gap, originY + row * gap, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
 }
 
 function drawGlow(ctx, x, y, radius, intensity = 0.22) {
@@ -82,257 +93,74 @@ function drawGlow(ctx, x, y, radius, intensity = 0.22) {
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
-function drawBrand(ctx, x, y, size = 22) {
-  ctx.save();
-  ctx.font = `600 ${size}px ${MONO}, monospace`;
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = COLORS.white;
-  ctx.fillText('<', x, y);
-  const brandWidth = ctx.measureText('<').width;
+function drawRule(ctx) {
   ctx.fillStyle = COLORS.orange;
-  ctx.fillText('Damtowise', x + brandWidth, y);
-  const brandWidth2 = ctx.measureText('Damtowise').width;
-  ctx.fillText(' />', x + brandWidth + brandWidth2, y);
-  ctx.restore();
+  ctx.fillRect(0, 0, WIDTH, 4);
 }
 
-function drawTag(ctx, text, x, y) {
-  ctx.save();
-  ctx.font = `500 20px ${MONO}, monospace`;
-  const paddingX = 16;
-  const height = 38;
-  const width = ctx.measureText(text).width + paddingX * 2;
-
-  ctx.fillStyle = 'rgba(255, 102, 0, 0.10)';
-  ctx.strokeStyle = 'rgba(255, 102, 0, 0.35)';
-  ctx.lineWidth = 1;
-  roundedRect(ctx, x, y, width, height, height / 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.orange;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + paddingX, y + height / 2 + 1);
-  ctx.restore();
-
-  return width;
-}
-
-function roundedRect(ctx, x, y, width, height, radius) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + width, y, x + width, y + height, radius);
-  ctx.arcTo(x + width, y + height, x, y + height, radius);
-  ctx.arcTo(x, y + height, x, y, radius);
-  ctx.arcTo(x, y, x + width, y, radius);
-  ctx.closePath();
-}
-
-function drawTerminal(ctx, x, y, width, height) {
-  ctx.save();
-
-  // panel
-  ctx.fillStyle = COLORS.panel;
-  roundedRect(ctx, x, y, width, height, 16);
-  ctx.fill();
-  ctx.strokeStyle = COLORS.border;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // title bar
-  ctx.fillStyle = '#1a1a1a';
-  roundedRect(ctx, x, y, width, 48, 16);
-  ctx.fill();
-  ctx.fillStyle = '#1a1a1a';
-  ctx.fillRect(x, y + 32, width, 16);
-
-  const dots = ['#ff5f56', '#ffbd2e', '#27c93f'];
-  dots.forEach((color, index) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(x + 26 + index * 20, y + 24, 6, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  ctx.fillStyle = COLORS.greyDark;
-  ctx.font = `400 16px ${MONO}, monospace`;
-  ctx.textAlign = 'center';
-  ctx.fillText('portfolio.ts', x + width / 2, y + 25);
-  ctx.textAlign = 'left';
-
-  // code lines
-  const lines = [
-    {
-      indent: 0,
-      segments: [
-        { text: 'const', color: COLORS.orange },
-        { text: ' stack = [', color: COLORS.white },
-      ],
-    },
-    {
-      indent: 0,
-      segments: [
-        { text: '"TypeScript"', color: COLORS.orangeSoft },
-        { text: ',', color: COLORS.white },
-      ],
-    },
-    {
-      indent: 0,
-      segments: [
-        { text: '"Node.js"', color: COLORS.orangeSoft },
-        { text: ',', color: COLORS.white },
-      ],
-    },
-    {
-      indent: 0,
-      segments: [
-        { text: '"n8n"', color: COLORS.orangeSoft },
-        { text: '', color: COLORS.white },
-      ],
-    },
-    { indent: 0, segments: [{ text: '];', color: COLORS.white }] },
-  ];
-
-  const lineHeight = 30;
-  let cursorY = y + 86;
-  let lastCursorX = x + 28;
-  ctx.font = `400 18px ${MONO}, monospace`;
-  ctx.textBaseline = 'middle';
-
-  for (const line of lines) {
-    let cursorX = x + 28 + line.indent * 18;
-    for (const segment of line.segments) {
-      ctx.fillStyle = segment.color;
-      ctx.fillText(segment.text, cursorX, cursorY);
-      cursorX += ctx.measureText(segment.text).width;
+/** Wraps text to a max width; returns the lines. */
+function wrap(ctx, text, maxWidth) {
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
     }
-    lastCursorX = cursorX;
-    cursorY += lineHeight;
   }
-
-  // caret
-  ctx.fillStyle = COLORS.orange;
-  ctx.fillRect(lastCursorX + 2, cursorY - 34, 10, 20);
-
-  ctx.restore();
+  if (line) lines.push(line);
+  return lines;
 }
 
-function renderHomeCard() {
+/**
+ * One layout for every card: eyebrow, a wrapped headline, a sub line and the
+ * name in the footer. The headline shrinks until it fits in three lines.
+ */
+function renderCard({ eyebrow, headline, sub }) {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
-
-  // background
-  ctx.fillStyle = COLORS.background;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-  drawGlow(ctx, WIDTH * 0.78, HEIGHT * 0.18, 460, 0.26);
-  drawGlow(ctx, WIDTH * 0.1, HEIGHT * 0.95, 380, 0.14);
-  drawDotMatrix(ctx, {
-    originX: 700,
-    originY: 60,
-    cols: 22,
-    rows: 12,
-    gap: 22,
-    radius: 2,
-    alpha: 0.5,
-  });
-
-  // top rule
-  const topRule = ctx.createLinearGradient(0, 0, WIDTH, 0);
-  topRule.addColorStop(0, 'rgba(255,102,0,0)');
-  topRule.addColorStop(0.5, COLORS.orange);
-  topRule.addColorStop(1, 'rgba(255,102,0,0)');
-  ctx.fillStyle = topRule;
-  ctx.fillRect(0, 0, WIDTH, 3);
-
-  // brand
-  drawBrand(ctx, 72, 84);
-
-  // eyebrow
-  ctx.font = `500 20px ${MONO}, monospace`;
-  ctx.fillStyle = COLORS.orange;
-  ctx.textBaseline = 'middle';
-  ctx.fillText('REMOTE · AVAILABLE FOR OPPORTUNITIES', 72, 176);
-
-  // headline
-  ctx.font = `700 74px ${MONO}, monospace`;
-  ctx.fillStyle = COLORS.white;
-  ctx.fillText('Backend &', 72, 254);
-  ctx.fillStyle = COLORS.orange;
-  ctx.fillText('Automation', 72, 336);
-  ctx.fillStyle = COLORS.white;
-  ctx.fillText('Engineer', 72, 418);
-
-  // sub copy
-  ctx.font = `400 26px ${SANS}, sans-serif`;
-  ctx.fillStyle = COLORS.grey;
-  ctx.fillText('TypeScript · Node.js · n8n', 72, 486);
-
-  // terminal panel on the right
-  drawTerminal(ctx, 690, 168, 440, 330);
-
-  // bottom rule + url
-  const bottomRule = ctx.createLinearGradient(0, 0, WIDTH, 0);
-  bottomRule.addColorStop(0, 'rgba(255,102,0,0)');
-  bottomRule.addColorStop(0.5, COLORS.orange);
-  bottomRule.addColorStop(1, 'rgba(255,102,0,0)');
-  ctx.fillStyle = bottomRule;
-  ctx.fillRect(0, HEIGHT - 3, WIDTH, 3);
-
-  ctx.font = `500 22px ${MONO}, monospace`;
-  ctx.fillStyle = COLORS.greyDark;
-  ctx.textBaseline = 'middle';
-  ctx.fillText('damtowise.xyz', 72, HEIGHT - 44);
-
-  return canvas;
-}
-
-function renderDefaultCard() {
-  const canvas = createCanvas(WIDTH, HEIGHT);
-  const ctx = canvas.getContext('2d');
+  const left = 80;
+  const maxWidth = WIDTH - left * 2;
 
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  drawGlow(ctx, WIDTH * 0.92, HEIGHT * 0.05, 420, 0.16);
+  drawRule(ctx);
+  ctx.textBaseline = 'alphabetic';
 
-  drawGlow(ctx, WIDTH * 0.62, HEIGHT * 0.28, 400, 0.16);
-  drawGlow(ctx, WIDTH * 0.3, HEIGHT * 1.05, 380, 0.1);
-  drawDotMatrix(ctx, {
-    originX: 120,
-    originY: 90,
-    cols: 20,
-    rows: 10,
-    gap: 24,
-    radius: 2,
-    alpha: 0.35,
-  });
+  ctx.font = `600 24px ${MONO}, monospace`;
+  ctx.fillStyle = COLORS.orange;
+  ctx.fillText(eyebrow, left, 120);
 
-  const rule = ctx.createLinearGradient(0, 0, WIDTH, 0);
-  rule.addColorStop(0, 'rgba(255,102,0,0)');
-  rule.addColorStop(0.5, COLORS.orange);
-  rule.addColorStop(1, 'rgba(255,102,0,0)');
-  ctx.fillStyle = rule;
-  ctx.fillRect(0, 0, WIDTH, 3);
-  ctx.fillRect(0, HEIGHT - 3, WIDTH, 3);
-
-  drawBrand(ctx, 120, 180, 26);
-
-  ctx.font = `700 66px ${MONO}, monospace`;
+  let size = 64;
+  let lines;
+  do {
+    ctx.font = `700 ${size}px ${SANS}, sans-serif`;
+    lines = wrap(ctx, headline, maxWidth);
+    size -= 4;
+  } while (lines.length > 3 && size > 36);
+  const lineHeight = Math.round((size + 4) * 1.15);
   ctx.fillStyle = COLORS.white;
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Damtowise', 120, 300);
+  lines.forEach((line, index) => ctx.fillText(line, left, 200 + lineHeight * (index + 0.6)));
 
   ctx.font = `400 28px ${SANS}, sans-serif`;
   ctx.fillStyle = COLORS.grey;
-  ctx.fillText('Backend & Automation Engineer', 120, 372);
+  ctx.fillText(sub, left, 200 + lineHeight * (lines.length + 0.6) + 24);
 
-  let tagX = 120;
-  tagX += drawTag(ctx, 'TypeScript', tagX, 430) + 12;
-  tagX += drawTag(ctx, 'Node.js', tagX, 430) + 12;
-  drawTag(ctx, 'n8n', tagX, 430);
-
+  ctx.fillStyle = COLORS.border;
+  ctx.fillRect(left, HEIGHT - 110, maxWidth, 1);
+  ctx.font = `600 26px ${SANS}, sans-serif`;
+  ctx.fillStyle = COLORS.white;
+  ctx.fillText('Einstein John', left, HEIGHT - 58);
   ctx.font = `500 22px ${MONO}, monospace`;
   ctx.fillStyle = COLORS.greyDark;
-  ctx.fillText('damtowise.xyz', 120, HEIGHT - 60);
+  ctx.textAlign = 'right';
+  ctx.fillText('damtowise.xyz', WIDTH - left, HEIGHT - 58);
+  ctx.textAlign = 'left';
 
   return canvas;
 }
@@ -353,8 +181,32 @@ async function main() {
   await mkdir(ogDir, { recursive: true });
 
   console.log('generating OG images');
-  await writePng(renderHomeCard(), 'home.png');
-  await writePng(renderDefaultCard(), 'default.png');
+  await writePng(
+    renderCard({
+      eyebrow: 'BACKEND DEVELOPER · TYPESCRIPT · NODE.JS',
+      headline: 'I build backend APIs that keep data consistent and failures visible.',
+      sub: 'Case studies on data modeling, transactions and observability',
+    }),
+    'home.png',
+  );
+  await writePng(
+    renderCard({
+      eyebrow: 'FYI',
+      headline: 'Notes from reviewing my own backend code',
+      sub: 'Data modeling, transactions, API design, observability',
+    }),
+    'default.png',
+  );
+  for (const card of PROJECT_CARDS) {
+    await writePng(
+      renderCard({
+        eyebrow: `CASE STUDY · ${card.minutes} MIN READ`,
+        headline: card.headline,
+        sub: card.stack,
+      }),
+      `${card.slug}.png`,
+    );
+  }
   console.log(`written to ${path.relative(rootDir, ogDir)}/`);
 }
 
